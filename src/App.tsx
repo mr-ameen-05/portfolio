@@ -19,6 +19,7 @@ const FAQSection = React.lazy(() => import('./components/faq/FAQSection'));
 const ContactSection = React.lazy(() => import('./components/contact/ContactSection'));
 const FinalCTASection = React.lazy(() => import('./components/cta/FinalCTASection'));
 const LearnAndGrowPage = React.lazy(() => import('./pages/LearnAndGrowPage'));
+const BlogPage = React.lazy(() => import('./pages/BlogPage'));
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -146,23 +147,80 @@ function LearnView() {
   );
 }
 
+function BlogView() {
+  return (
+    <SmoothScrollProvider>
+      <Layout>
+        <GlobalSprite />
+        <ScrollTelemetryHUD />
+        <main className="min-h-screen">
+          <ErrorBoundary>
+            <React.Suspense fallback={
+              <div className="min-h-screen flex items-center justify-center font-mono text-xs text-text-muted">
+                <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-2" />
+              </div>
+            }>
+              <BlogPage />
+            </React.Suspense>
+          </ErrorBoundary>
+        </main>
+      </Layout>
+    </SmoothScrollProvider>
+  );
+}
+
+function getSubdomainMode(): 'learn' | 'blog' | 'main' {
+  if (typeof window === 'undefined') return 'main';
+  const host = window.location.hostname.toLowerCase();
+  if (host === 'learn.aiameen.online' || host.startsWith('learn.')) return 'learn';
+  if (host === 'blog.aiameen.online' || host.startsWith('blog.')) return 'blog';
+  return 'main';
+}
+
 function App() {
+  const subdomain = getSubdomainMode();
+
   return (
     <ThemeProvider>
       <BrowserRouter>
         <Routes>
-          {/* Main Portfolio Single-Page Experience */}
-          <Route path="/" element={<PortfolioHome />} />
+          {/* Host-aware root route */}
+          <Route
+            path="/"
+            element={
+              subdomain === 'learn' ? (
+                <LearnView />
+              ) : subdomain === 'blog' ? (
+                <BlogView />
+              ) : (
+                <PortfolioHome />
+              )
+            }
+          />
 
           {/* Learn & Grow Academy Page */}
-          <Route path="/learn" element={<LearnView />} />
+          <Route path="/learn/*" element={<LearnView />} />
+
+          {/* Blog & Dispatches Page */}
+          <Route path="/blog/*" element={<BlogView />} />
 
           {/* Subdomain Redirects for legacy course routes */}
           <Route path="/courses/*" element={<SubdomainRedirect />} />
           <Route path="/course/*" element={<SubdomainRedirect />} />
 
           {/* Catch-all fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="*"
+            element={
+              subdomain === 'learn' ? (
+                <LearnView />
+              ) : subdomain === 'blog' ? (
+                <BlogView />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>

@@ -9,6 +9,42 @@
       "destination": "/api/server"
     },
     {
+      "source": "/((?!api/|assets/|sprites/|profile-frames/|.*\\..*).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "learn.aiameen.online"
+        }
+      ],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|sprites/|profile-frames/|.*\\..*).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "blog.aiameen.online"
+        }
+      ],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/learn",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/learn/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "/index.html"
+    },
+    {
       "source": "/courses/:path*",
       "destination": "/index.html"
     },
